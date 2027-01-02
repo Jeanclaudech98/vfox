@@ -2855,6 +2855,7 @@ func TestDecompressorsKeepALinkWhoseTargetCannotExist(t *testing.T) {
 	targets := map[string]string{
 		"below a file": "file/x",
 		"too long":     strings.Repeat("x", 300),
+		"multibyte":    strings.Repeat("中", 100),
 		"colons":       "Foo::Bar.3pm",
 		"asterisk":     "*.so",
 		"question":     "a?b",
@@ -2967,6 +2968,8 @@ func TestPathCannotExist(t *testing.T) {
 	} else {
 		cases = append(cases, []lookup{
 			{"name too long", long, syscall.ENAMETOOLONG, true},
+			{"multibyte name too long", strings.Repeat("中", 100), syscall.ENAMETOOLONG, true},
+			{"name too long in a path too long", deep + long, syscall.ENAMETOOLONG, true},
 			{"path too long", deep, syscall.ENAMETOOLONG, false},
 		}...)
 	}

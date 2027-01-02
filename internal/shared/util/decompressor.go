@@ -965,9 +965,18 @@ func pathCannotExist(path string, err error) bool {
 		// ERROR_INVALID_NAME, also for a name that is too long.
 		return errors.Is(err, syscall.Errno(123))
 	}
-	return errors.Is(err, syscall.ENAMETOOLONG) &&
+	if !errors.Is(err, syscall.ENAMETOOLONG) {
+		return false
+	}
+	pathMax := 1024 // macOS
+	if runtime.GOOS == "linux" {
+		pathMax = 4096
+	}
+	// In a path below the limit it is a name that is too long, however the
+	// filesystem counts. In a longer one only a name of more than 255
+	// characters is certain to be, as the usual filesystems have none.
+	return len(path) < pathMax ||
 		slices.ContainsFunc(strings.Split(path, string(os.PathSeparator)), func(name string) bool {
-			// The usual filesystems have no names of more than 255 characters.
 			return utf8.RuneCountInString(name) > 255
 		})
 }
